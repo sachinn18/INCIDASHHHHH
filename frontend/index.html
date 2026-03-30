@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Enterprise IT Incident Monitoring Dashboard — Create, monitor, and analyze incident tickets with SLA tracking and real-time analytics.">
+    <title>Incident Monitoring Dashboard</title>
+    <link rel="stylesheet" href="index.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+</head>
+<body>
+
+<!-- ───── Sidebar ───── -->
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+        <div class="brand-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+        </div>
+        <span class="brand-text">IncidentOps</span>
+    </div>
+
+    <nav class="sidebar-nav">
+        <a href="#" class="nav-link active" data-section="dashboard" id="nav-dashboard">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            <span>Dashboard</span>
+        </a>
+        <a href="#" class="nav-link" data-section="create" id="nav-create">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+            <span>Create Incident</span>
+        </a>
+        <a href="#" class="nav-link" data-section="incidents" id="nav-incidents">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <span>All Incidents</span>
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <div class="sidebar-status">
+            <span class="status-dot"></span>
+            <span>System Online</span>
+        </div>
+    </div>
+</aside>
+
+<!-- ───── Main Content ───── -->
+<main class="main-content">
+
+    <!-- Top bar -->
+    <header class="topbar">
+        <button class="menu-toggle" id="menu-toggle" aria-label="Toggle menu">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <h1 class="page-title" id="page-title">Dashboard</h1>
+        <div class="topbar-actions">
+            <span class="topbar-time" id="topbar-time"></span>
+        </div>
+    </header>
+
+    <!-- ══════════ DASHBOARD SECTION ══════════ -->
+    <section class="content-section active" id="section-dashboard">
+
+        <!-- Summary Cards -->
+        <div class="cards-grid">
+            <div class="stat-card card-total">
+                <div class="stat-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-label">Total Incidents</span>
+                    <span class="stat-value" id="stat-total">0</span>
+                </div>
+            </div>
+            <div class="stat-card card-open">
+                <div class="stat-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-label">Open Incidents</span>
+                    <span class="stat-value" id="stat-open">0</span>
+                </div>
+            </div>
+            <div class="stat-card card-resolved">
+                <div class="stat-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-label">Resolved</span>
+                    <span class="stat-value" id="stat-resolved">0</span>
+                </div>
+            </div>
+            <div class="stat-card card-breaches">
+                <div class="stat-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-label">SLA Breaches</span>
+                    <span class="stat-value" id="stat-breaches">0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="charts-grid">
+            <div class="chart-card">
+                <h3 class="chart-title">Incidents by Priority</h3>
+                <div class="chart-container" id="chart-priority"></div>
+            </div>
+            <div class="chart-card">
+                <h3 class="chart-title">Incidents by Team</h3>
+                <div class="chart-container" id="chart-team"></div>
+            </div>
+            <div class="chart-card chart-wide">
+                <h3 class="chart-title">Incident Trend Over Time</h3>
+                <div class="chart-container" id="chart-trend"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════════ CREATE INCIDENT SECTION ══════════ -->
+    <section class="content-section" id="section-create">
+        <div class="form-wrapper">
+            <div class="form-card">
+                <div class="form-header">
+                    <h2>Create New Incident</h2>
+                    <p>Submit a new incident ticket to the monitoring system</p>
+                </div>
+                <form id="incident-form" autocomplete="off">
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <label for="inc-title">Incident Title <span class="req">*</span></label>
+                            <input type="text" id="inc-title" placeholder="e.g. Server CPU utilization above 95%" required>
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="inc-desc">Description</label>
+                            <textarea id="inc-desc" rows="3" placeholder="Provide details about the incident..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="inc-priority">Priority <span class="req">*</span></label>
+                            <select id="inc-priority" required>
+                                <option value="P1">P1 — Critical (SLA 4h)</option>
+                                <option value="P2">P2 — High (SLA 12h)</option>
+                                <option value="P3" selected>P3 — Medium (SLA 24h)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="inc-team">Assigned Team <span class="req">*</span></label>
+                            <select id="inc-team" required>
+                                <option value="Network Ops">Network Ops</option>
+                                <option value="Cloud Infra">Cloud Infra</option>
+                                <option value="Security">Security</option>
+                                <option value="DevOps">DevOps</option>
+                                <option value="Database">Database</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="inc-status">Status</label>
+                            <select id="inc-status">
+                                <option value="Open" selected>Open</option>
+                                <option value="In Progress">In Progress</option>
+                                <option value="Resolved">Resolved</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="reset" class="btn btn-ghost">Reset</button>
+                        <button type="submit" class="btn btn-primary" id="btn-create">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                            Create Incident
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════════ ALL INCIDENTS TABLE SECTION ══════════ -->
+    <section class="content-section" id="section-incidents">
+        <div class="table-toolbar">
+            <div class="table-search">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="search-input" placeholder="Search incidents...">
+            </div>
+            <div class="table-filters">
+                <select id="filter-priority">
+                    <option value="">All Priorities</option>
+                    <option value="P1">P1</option>
+                    <option value="P2">P2</option>
+                    <option value="P3">P3</option>
+                </select>
+                <select id="filter-status">
+                    <option value="">All Statuses</option>
+                    <option value="Open">Open</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Resolved">Resolved</option>
+                </select>
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table class="incidents-table" id="incidents-table">
+                <thead>
+                    <tr>
+                        <th>Ticket ID</th>
+                        <th>Title</th>
+                        <th>Priority</th>
+                        <th>Assigned Team</th>
+                        <th>Status</th>
+                        <th>SLA Timer</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="incidents-tbody"></tbody>
+            </table>
+        </div>
+        <div class="empty-state" id="empty-state" style="display:none;">
+            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <h3>No incidents found</h3>
+            <p>Create your first incident or seed sample data.</p>
+        </div>
+    </section>
+
+</main>
+
+<!-- Toast container -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- Edit Modal -->
+<div class="modal-overlay" id="edit-modal">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3>Edit Incident</h3>
+            <button class="modal-close" id="modal-close" aria-label="Close">&times;</button>
+        </div>
+        <form id="edit-form">
+            <input type="hidden" id="edit-id">
+            <div class="form-group">
+                <label for="edit-status">Status</label>
+                <select id="edit-status">
+                    <option value="Open">Open</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Resolved">Resolved</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="edit-priority">Priority</label>
+                <select id="edit-priority">
+                    <option value="P1">P1 — Critical</option>
+                    <option value="P2">P2 — High</option>
+                    <option value="P3">P3 — Medium</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="edit-team">Assigned Team</label>
+                <select id="edit-team">
+                    <option value="Network Ops">Network Ops</option>
+                    <option value="Cloud Infra">Cloud Infra</option>
+                    <option value="Security">Security</option>
+                    <option value="DevOps">DevOps</option>
+                    <option value="Database">Database</option>
+                </select>
+            </div>
+            <div class="form-actions">
+                <button type="button" class="btn btn-ghost" id="btn-cancel-edit">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+flask
+plotly
+flask-cors
+gunicorn
